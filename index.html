@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>THE UNREGISTERED — 不在名冊上的客人</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="screen" width="640" height="360"></canvas>
+
+    <div id="hud" hidden>
+      <div id="clock">23:00</div>
+      <div id="viewname">櫃檯</div>
+      <div id="queue" hidden></div>
+      <button id="btn-left" class="turn left" aria-label="向左轉">‹</button>
+      <button id="btn-right" class="turn right" aria-label="向右轉">›</button>
+      <div id="caption" hidden></div>
+      <div id="subtitle" hidden><span class="spk"></span><span class="txt"></span></div>
+      <div id="decide" hidden>
+        <button data-d="admit">允許入住</button>
+        <button data-d="special" class="warn">特殊安置</button>
+        <button data-d="reject" class="danger">拒絕入住</button>
+      </div>
+      <div id="decide-staff" hidden>
+        <button data-s="leave" class="warn">交班離開</button>
+        <button data-s="stay" class="danger">拒絕交班</button>
+      </div>
+      <div id="toolbar">
+        <button id="btn-phone" class="primary ring" hidden>☎ 接聽</button>
+        <button id="btn-ledger">名冊</button>
+        <button id="btn-rooms">客房系統</button>
+        <button id="btn-manual">手冊</button>
+      </div>
+      <div id="tooltip" hidden></div>
+    </div>
+
+    <!-- 標題 -->
+    <div id="title" class="overlay">
+      <div class="title-box">
+        <div class="t-en">THE UNREGISTERED</div>
+        <div class="t-zh">不在名冊上的客人</div>
+        <label class="t-name">你的名字 <input id="player-name" maxlength="6" placeholder="林夜" autocomplete="off"></label>
+        <div class="t-btns">
+          <button id="btn-start" class="primary big">開始夜班</button>
+          <button id="btn-daily" class="big">每日挑戰</button>
+        </div>
+        <div id="seed-info"></div>
+        <div class="t-hint">建議配戴耳機 ・ 左右方向鍵 / A D / 滑動 切換視角</div>
+      </div>
+    </div>
+
+    <!-- 經理交代 + 今晚規則 -->
+    <div id="intro" class="overlay" hidden>
+      <div class="paper">
+        <div class="paper-title">經理交代</div>
+        <div id="intro-note"></div>
+        <div class="paper-title">今晚的特別規則</div>
+        <ul id="intro-rules"></ul>
+        <p class="sign">—— 經理</p>
+        <button id="btn-begin" class="paper-btn">開始值班</button>
+      </div>
+    </div>
+
+    <div id="manual" class="overlay modal" hidden>
+      <div class="panel">
+        <h2>櫃檯作業手冊</h2>
+        <h3>經理交代</h3>
+        <ul id="manual-note"></ul>
+        <h3>今晚的特別規則</h3>
+        <ul id="manual-rules"></ul>
+        <h3>處置原則</h3>
+        <ul>
+          <li><b>允許入住</b>：一般房客。核對訂房表與證件。證件過期可入住；訂房日期差一天以內視為有效。</li>
+          <li><b>特殊安置</b>：異常但無害的房客，依下列規則安排房間。</li>
+          <li><b>拒絕入住</b>：會危害其他房客的對象。</li>
+          <li>沒有影子的客人：02:00 前特殊安置至指定房間；02:00 後拒絕入住。</li>
+          <li>與已入住房客外貌、姓名相同者：特殊安置，遵守模仿者規則，且不得入住有鏡子的房間。</li>
+          <li>訂房人數與眼前人數不符者：拒絕入住。</li>
+          <li>持有過去日期憑證者：查閱歷史名冊，特殊安置至名冊記載的房號。</li>
+          <li>鑰匙不在鑰匙櫃上的空房，不得安排入住。</li>
+          <li>早班同事 06:00 才會抵達。</li>
+        </ul>
+        <button class="close">闔上手冊</button>
+      </div>
+    </div>
+
+    <div id="ledger" class="overlay modal" hidden>
+      <div class="panel wide book">
+        <div class="tabs">
+          <button data-tab="tonight" class="on">今晚訂房</button>
+          <button data-tab="history">歷史名冊</button>
+        </div>
+        <div id="ledger-body"></div>
+        <button class="close">闔上名冊</button>
+      </div>
+    </div>
+
+    <div id="rooms" class="overlay modal" hidden>
+      <div class="panel wide sys">
+        <h2>客房管理系統 <span id="rooms-clock"></span></h2>
+        <div id="rooms-mode"></div>
+        <div id="rooms-grid"></div>
+        <div id="rooms-detail">點擊房間查看狀態。</div>
+        <div id="rooms-confirm" hidden></div>
+        <button class="close">關閉系統</button>
+      </div>
+    </div>
+
+    <div id="idcard" class="overlay modal" hidden>
+      <div class="card">
+        <div class="card-head">國民身分證</div>
+        <div class="card-body">
+          <div class="card-photo"><canvas id="card-photo" width="60" height="76"></canvas></div>
+          <dl id="card-fields"></dl>
+        </div>
+        <button class="close">還給對方</button>
+      </div>
+    </div>
+
+    <div id="slip" class="overlay modal" hidden>
+      <div class="voucher">
+        <div class="voucher-head">山嵐旅館 訂房憑證</div>
+        <dl id="slip-fields"></dl>
+        <button class="close">還給對方</button>
+      </div>
+    </div>
+
+    <div id="phone" class="overlay modal" hidden>
+      <div class="panel narrow">
+        <h2 id="phone-from"></h2>
+        <p id="phone-text"></p>
+        <div id="phone-choices"></div>
+      </div>
+    </div>
+
+    <div id="ending" class="overlay dark" hidden>
+      <div class="panel ending-panel">
+        <div id="ending-tag">ENDING</div>
+        <h2 id="ending-title"></h2>
+        <p id="ending-text"></p>
+        <p id="ending-stats"></p>
+        <details id="ending-review"><summary>查看今晚的入住紀錄</summary><ul id="review-list"></ul></details>
+        <button id="btn-restart" class="primary">再值一次班</button>
+      </div>
+    </div>
+
+    <div id="rotate-hint">建議將手機橫向遊玩</div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
